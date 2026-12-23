@@ -8,38 +8,41 @@ import {
   WidgetConfig,
 } from '../types/tasks';
 
+const backgroundAsset = (filename: string) =>
+  `${import.meta.env.BASE_URL}src/assets/images/${filename}`;
+
 export const BACKGROUND_PRESETS: BackgroundPreset[] = [
   {
     id: 'alpine-mist',
     name: 'Niebla Alpina',
     category: 'paisaje',
     type: 'image',
-    value: '/src/assets/images/bg_alpine_mist_1797727349341.jpg',
-    thumbnail: '/src/assets/images/bg_alpine_mist_1797727349341.jpg',
+    value: backgroundAsset('bg_alpine_mist_1797727349341.jpg'),
+    thumbnail: backgroundAsset('bg_alpine_mist_1797727349341.jpg'),
   },
   {
     id: 'botanical-sage',
     name: 'Estudio Botánico',
     category: 'paisaje',
     type: 'image',
-    value: '/src/assets/images/bg_botanical_sage_1797727350419.jpg',
-    thumbnail: '/src/assets/images/bg_botanical_sage_1797727350419.jpg',
+    value: backgroundAsset('bg_botanical_sage_1797727350419.jpg'),
+    thumbnail: backgroundAsset('bg_botanical_sage_1797727350419.jpg'),
   },
   {
     id: 'midnight-aurora',
     name: 'Aurora Nórdica',
     category: 'paisaje',
     type: 'image',
-    value: '/src/assets/images/bg_midnight_aurora_1797727349850.jpg',
-    thumbnail: '/src/assets/images/bg_midnight_aurora_1797727349850.jpg',
+    value: backgroundAsset('bg_midnight_aurora_1797727349850.jpg'),
+    thumbnail: backgroundAsset('bg_midnight_aurora_1797727349850.jpg'),
   },
   {
     id: 'warm-dunes',
     name: 'Dunas al Crepúsculo',
     category: 'paisaje',
     type: 'image',
-    value: '/src/assets/images/bg_warm_dunes_1797727350064.jpg',
-    thumbnail: '/src/assets/images/bg_warm_dunes_1797727350064.jpg',
+    value: backgroundAsset('bg_warm_dunes_1797727350064.jpg'),
+    thumbnail: backgroundAsset('bg_warm_dunes_1797727350064.jpg'),
   },
   {
     id: 'minimal-clean',

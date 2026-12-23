@@ -6,7 +6,10 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const base = process.env.GITHUB_ACTIONS === 'true' ? '/tasklog/' : '/';
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -14,31 +17,31 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
-          id: '/',
+          id: base,
           name: 'TaskLog',
           short_name: 'TaskLog',
           description: 'Lista de tareas moderna inspirada en Google Tasks con matriz de Eisenhower, fondos personalizables, widgets de inicio y respaldo automático local.',
           theme_color: '#1a73e8',
           background_color: '#f8fafc',
           display: 'standalone',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           lang: 'es',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: `${base}pwa-192x192.png`,
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: `${base}pwa-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: `${base}pwa-maskable-512x512.png`,
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
@@ -48,20 +51,20 @@ export default defineConfig(() => {
             {
               name: 'Nueva tarea rápida',
               short_name: 'Nueva tarea',
-              url: '/?action=new',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}?action=new`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'Matriz de Eisenhower',
               short_name: 'Matriz',
-              url: '/?view=matrix',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}?view=matrix`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
             {
               name: 'Widgets de inicio',
               short_name: 'Widgets',
-              url: '/?view=widgets',
-              icons: [{src: '/pwa-192x192.png', sizes: '192x192', type: 'image/png'}],
+              url: `${base}?view=widgets`,
+              icons: [{src: `${base}pwa-192x192.png`, sizes: '192x192', type: 'image/png'}],
             },
           ],
         },
