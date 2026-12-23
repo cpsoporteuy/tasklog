@@ -1,0 +1,6 @@
+{
+  "name": "TaskLog",
+  "description": "Lista de tareas moderna inspirada en Google Tasks con matriz de Eisenhower, fondos personalizables, widgets de inicio, notificaciones y respaldo automático en el dispositivo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
