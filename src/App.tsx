@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Menu,
   Plus,
+  Search,
   Settings,
   Sparkles,
   WifiOff,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import {EisenhowerMatrixView} from './components/EisenhowerMatrixView';
 import {NewTaskModal} from './components/NewTaskModal';
+import {SearchNotesModal} from './components/SearchNotesModal';
 import {SettingsModal} from './components/SettingsModal';
 import {Sidebar} from './components/Sidebar';
 import {TaskListView} from './components/TaskListView';
@@ -55,6 +57,8 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [newTaskModalOpen, setNewTaskModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  const [searchModalOpen, setSearchModalOpen] = useState(false);
+  const [focusedTaskId, setFocusedTaskId] = useState<string | null>(null);
 
   const [snapshots, setSnapshots] = useState<BackupSnapshot[]>([]);
   const [linkedFileHandle, setLinkedFileHandle] = useState<FileSystemFileHandleLike | null>(null);
@@ -101,6 +105,25 @@ export default function App() {
       setHydrated(true);
     })();
   }, []);
+
+  // Global Cmd/Ctrl+K shortcut for "Buscar nota"
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchModalOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Clear temporary search highlight after row auto-expands
+  useEffect(() => {
+    if (!focusedTaskId) return;
+    const timer = setTimeout(() => setFocusedTaskId(null), 3200);
+    return () => clearTimeout(timer);
+  }, [focusedTaskId]);
 
   // Sync Tailwind .dark class on <html>
   useEffect(() => {
@@ -573,7 +596,35 @@ export default function App() {
         />
       </div>
 
-      {/* Main Workspace Container — full height without top header bar */}
+      {/* Compact Top Header: App icon + name on left, Buscar button on right */}
+      {!isStandaloneWidget && (
+        <header className="w-full bg-white/80 dark:bg-slate-950/80 backdrop-blur-xl border-b border-slate-200/70 dark:border-slate-800/80">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5 shrink-0">
+              <img
+                src="/icon.svg"
+                alt="TaskLog"
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 rounded-lg shrink-0"
+              />
+              <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap shrink-0">
+                TaskLog
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setSearchModalOpen(true)}
+              aria-label="Buscar"
+              className="inline-flex items-center gap-1.5 min-h-[40px] px-3 py-1.5 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-900/5 dark:hover:bg-white/10 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Search className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+              <span>Buscar</span>
+            </button>
+          </div>
+        </header>
+      )}
+
+      {/* Main Workspace Container */}
       <div className="flex-1 flex max-w-[1440px] w-full mx-auto">
         {!isStandaloneWidget && (
           <Sidebar
@@ -593,6 +644,7 @@ export default function App() {
         )}
 
         <main className="flex-1 min-w-0 px-3 pt-3 sm:px-6 sm:pt-5 lg:p-6 pb-32">
+
           {activeView === 'tasks' && (
             <TaskListView
               mode={taskViewMode}
@@ -600,6 +652,7 @@ export default function App() {
               lists={data.lists}
               tasks={data.tasks}
               glassOpacity={data.settings.glassOpacity}
+              focusedTaskId={focusedTaskId}
               onAddTask={handleAddTask}
               onToggleComplete={handleToggleComplete}
               onToggleStar={handleToggleStar}
@@ -808,6 +861,21 @@ export default function App() {
           activeListObj?.id || data.lists[0]?.id || 'list-my-tasks'
         }
         onCreateTask={handleAddTask}
+      />
+
+      <SearchNotesModal
+        isOpen={searchModalOpen}
+        onClose={() => setSearchModalOpen(false)}
+        tasks={data.tasks}
+        lists={data.lists}
+        dailyFocusNote={data.settings.dailyFocusNote}
+        onSelectTask={(task) => {
+          setSelectedListId(task.listId);
+          setActiveView('tasks');
+          setFocusedTaskId(task.id);
+        }}
+        onSelectDailyNote={() => setActiveView('widgets')}
+        onToggleComplete={handleToggleComplete}
       />
 
       <SettingsModal

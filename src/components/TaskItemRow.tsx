@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -25,6 +25,7 @@ interface TaskItemRowProps {
   task: TaskItem;
   lists: TaskList[];
   showListName?: boolean;
+  isFocused?: boolean;
   canMoveUp?: boolean;
   canMoveDown?: boolean;
   onToggleComplete: (id: string) => void;
@@ -41,6 +42,7 @@ export const TaskItemRow: React.FC<TaskItemRowProps> = ({
   task,
   lists,
   showListName = false,
+  isFocused = false,
   canMoveUp = false,
   canMoveDown = false,
   onToggleComplete,
@@ -52,9 +54,19 @@ export const TaskItemRow: React.FC<TaskItemRowProps> = ({
   onDeleteSubtask,
   onMoveTask,
 }) => {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(isFocused);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [addingSubtask, setAddingSubtask] = useState(false);
+  const rowRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isFocused) return;
+    setExpanded(true);
+    const timer = setTimeout(() => {
+      rowRef.current?.scrollIntoView({behavior: 'smooth', block: 'center'});
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [isFocused]);
 
   const dueInfo = formatDueDate(task.dueDate, task.dueTime);
   const quadrantInfo = QUADRANT_META[task.quadrant];
@@ -71,8 +83,13 @@ export const TaskItemRow: React.FC<TaskItemRowProps> = ({
 
   return (
     <div
+      ref={rowRef}
       className={`group border-b border-slate-200/70 dark:border-slate-800/80 last:border-b-0 transition-colors ${
-        expanded ? 'bg-slate-50/70 dark:bg-slate-800/35' : 'hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.025]'
+        isFocused
+          ? 'bg-blue-50/80 dark:bg-blue-950/35 ring-1 ring-inset ring-blue-500/40'
+          : expanded
+            ? 'bg-slate-50/70 dark:bg-slate-800/35'
+            : 'hover:bg-slate-900/[0.025] dark:hover:bg-white/[0.025]'
       }`}
     >
       <div className="flex items-start gap-3 px-4 py-3">
